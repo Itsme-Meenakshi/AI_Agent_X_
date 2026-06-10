@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgentX — Learn Beyond Limits</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy-deep:#050d1a; --navy:#0a1628; --navy-mid:#0f2040; --navy-light:#162b52;
+  --glow-blue:#4fa3ff; --glow-purple:#a78bfa; --glow-teal:#2dd4bf; --glow-gold:#fbbf24;
+  --text-primary:#f0f6ff; --text-secondary:#8aa4cc; --text-muted:#4a6180;
+  --glass-bg:rgba(15,32,64,0.55); --glass-border:rgba(79,163,255,0.15); --glass-border-bright:rgba(79,163,255,0.35);
+  --font-display:'Syne',sans-serif; --font-body:'Space Grotesk',sans-serif;
+}
+html { scroll-behavior:smooth; }
+body { background:var(--navy-deep); color:var(--text-primary); font-family:var(--font-body); font-size:16px; line-height:1.6; overflow-x:hidden; }
+#star-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+.container { max-width:1180px; margin:0 auto; padding:0 24px; }
+section { position:relative; z-index:1; }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 0; background:rgba(5,13,26,0.8); backdrop-filter:blur(18px); border-bottom:1px solid var(--glass-border); transition:background 0.3s; }
+.nav-inner { display:flex; align-items:center; justify-content:space-between; max-width:1180px; margin:0 auto; padding:0 24px; }
+.logo { font-family:var(--font-display); font-size:22px; font-weight:800; letter-spacing:-0.5px; color:var(--text-primary); text-decoration:none; display:flex; align-items:center; gap:8px; }
+.logo-mark { width:32px; height:32px; background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple)); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; color:white; }
+.nav-links { display:flex; align-items:center; gap:32px; list-style:none; }
+.nav-links a { color:var(--text-secondary); text-decoration:none; font-size:14px; font-weight:500; transition:color 0.2s; }
+.nav-links a:hover { color:var(--text-primary); }
+.nav-cta { background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple)); color:white!important; padding:9px 22px; border-radius:8px; font-weight:600!important; font-size:14px!important; text-decoration:none; transition:opacity 0.2s,transform 0.2s; }
+.nav-cta:hover { opacity:0.88; transform:translateY(-1px); }
+.hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:4px; }
+.hamburger span { display:block; width:24px; height:2px; background:var(--text-secondary); border-radius:2px; transition:transform 0.3s,opacity 0.3s; }
+
+/* STICKY CTA BAR */
+#sticky-bar { position:fixed; bottom:0; left:0; right:0; z-index:99; background:rgba(5,13,26,0.95); backdrop-filter:blur(16px); border-top:1px solid var(--glass-border); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; transform:translateY(100%); transition:transform 0.4s cubic-bezier(.22,1,.36,1); gap:16px; flex-wrap:wrap; }
+#sticky-bar.visible { transform:translateY(0); }
+#sticky-bar p { font-size:14px; color:var(--text-secondary); }
+#sticky-bar p strong { color:var(--text-primary); }
+.sticky-actions { display:flex; gap:10px; align-items:center; flex-shrink:0; }
+.sticky-close { background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:0 4px; line-height:1; }
+
+/* HERO */
+.hero { min-height:100vh; display:flex; align-items:center; padding:120px 0 80px; }
+.hero-layout { display:grid; grid-template-columns:1fr 480px; gap:60px; align-items:center; }
+@media(max-width:960px){ .hero-layout{ grid-template-columns:1fr; } .hero-right{ display:none; } }
+.hero-eyebrow { display:inline-flex; align-items:center; gap:8px; background:rgba(79,163,255,0.1); border:1px solid rgba(79,163,255,0.25); border-radius:100px; padding:6px 16px; font-size:13px; font-weight:500; color:var(--glow-blue); margin-bottom:28px; letter-spacing:0.3px; }
+.hero-eyebrow-dot { width:7px; height:7px; background:var(--glow-blue); border-radius:50%; animation:pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.75)} }
+.hero h1 { font-family:var(--font-display); font-size:clamp(40px,5.5vw,70px); font-weight:800; line-height:1.05; letter-spacing:-1.5px; margin-bottom:24px; }
+.hero h1 .typewriter { display:inline-block; min-width:3ch; }
+.hero h1 em { font-style:normal; background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple) 50%,var(--glow-teal)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.hero-sub { font-size:18px; color:var(--text-secondary); line-height:1.65; max-width:520px; margin-bottom:40px; }
+.hero-actions { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.btn-primary { display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple)); color:white; font-family:var(--font-body); font-size:16px; font-weight:600; padding:14px 32px; border-radius:10px; border:none; cursor:pointer; text-decoration:none; transition:transform 0.2s,box-shadow 0.2s; box-shadow:0 0 28px rgba(79,163,255,0.25); }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 40px rgba(79,163,255,0.4); }
+.btn-ghost { display:inline-flex; align-items:center; gap:8px; background:transparent; color:var(--text-secondary); font-family:var(--font-body); font-size:16px; font-weight:500; padding:14px 28px; border-radius:10px; border:1px solid var(--glass-border); cursor:pointer; text-decoration:none; transition:border-color 0.2s,color 0.2s; }
+.btn-ghost:hover { border-color:var(--glass-border-bright); color:var(--text-primary); }
+.hero-stats { display:flex; gap:40px; margin-top:56px; padding-top:40px; border-top:1px solid var(--glass-border); flex-wrap:wrap; }
+.hero-stat-num { font-family:var(--font-display); font-size:28px; font-weight:700; line-height:1; }
+.hero-stat-num span { background:linear-gradient(90deg,var(--glow-blue),var(--glow-purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.hero-stat-label { font-size:13px; color:var(--text-muted); margin-top:4px; }
+
+/* INTERACTIVE CONSTELLATION */
+#constellation-canvas { cursor:crosshair; border-radius:16px; display:block; }
+.hero-right { position:relative; }
+.constellation-hint { text-align:center; font-size:12px; color:var(--text-muted); margin-top:10px; letter-spacing:0.5px; }
+
+/* SECTION HEADERS */
+.section-eyebrow { font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--glow-teal); margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:clamp(28px,4vw,44px); font-weight:700; letter-spacing:-0.8px; line-height:1.1; color:var(--text-primary); margin-bottom:16px; }
+.section-sub { font-size:17px; color:var(--text-secondary); max-width:520px; line-height:1.65; }
+.section-header { margin-bottom:60px; }
+
+/* PRESS BAR */
+.press-bar { padding:48px 0; border-top:1px solid var(--glass-border); border-bottom:1px solid var(--glass-border); }
+.press-label { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); text-align:center; margin-bottom:24px; }
+.press-logos { display:flex; align-items:center; justify-content:center; gap:40px; flex-wrap:wrap; }
+.press-logo { font-family:var(--font-display); font-size:16px; font-weight:700; color:var(--text-muted); letter-spacing:1px; opacity:0.55; transition:opacity 0.2s; }
+.press-logo:hover { opacity:0.9; }
+
+/* FEATURES */
+.features { padding:100px 0; }
+.features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+.feature-card { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:16px; padding:32px; backdrop-filter:blur(12px); transition:border-color 0.3s,transform 0.3s,box-shadow 0.3s; position:relative; overflow:hidden; }
+.feature-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(79,163,255,0.4),transparent); opacity:0; transition:opacity 0.3s; }
+.feature-card:hover { border-color:var(--glass-border-bright); transform:translateY(-5px); box-shadow:0 20px 40px rgba(0,0,0,0.3); }
+.feature-card:hover::before { opacity:1; }
+.feature-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:20px; transition:transform 0.3s; }
+.feature-card:hover .feature-icon { transform:scale(1.12) rotate(-4deg); }
+.icon-blue { background:rgba(79,163,255,0.12); color:var(--glow-blue); }
+.icon-purple { background:rgba(167,139,250,0.12); color:var(--glow-purple); }
+.icon-teal { background:rgba(45,212,191,0.12); color:var(--glow-teal); }
+.icon-gold { background:rgba(251,191,36,0.12); color:var(--glow-gold); }
+.feature-card h3 { font-family:var(--font-display); font-size:18px; font-weight:700; color:var(--text-primary); margin-bottom:10px; }
+.feature-card p { font-size:14px; color:var(--text-secondary); line-height:1.65; }
+
+/* COMPARISON TABLE */
+.comparison { padding:100px 0; }
+.comp-table { width:100%; border-collapse:collapse; }
+.comp-table th { font-family:var(--font-display); font-size:14px; font-weight:700; color:var(--text-primary); padding:16px 20px; text-align:center; border-bottom:1px solid var(--glass-border); background:rgba(10,22,40,0.6); }
+.comp-table th:first-child { text-align:left; }
+.comp-table th.highlight { color:var(--glow-blue); background:rgba(79,163,255,0.08); border-top:2px solid var(--glow-blue); }
+.comp-table td { padding:14px 20px; font-size:14px; color:var(--text-secondary); border-bottom:1px solid rgba(79,163,255,0.07); text-align:center; }
+.comp-table td:first-child { text-align:left; color:var(--text-primary); font-weight:500; }
+.comp-table td.highlight { background:rgba(79,163,255,0.05); color:var(--text-primary); font-weight:600; }
+.comp-table tr:last-child td { border-bottom:none; }
+.comp-table tr:hover td { background:rgba(255,255,255,0.015); }
+.yes { color:var(--glow-teal); font-size:18px; }
+.no { color:var(--text-muted); font-size:18px; }
+.partial { color:var(--glow-gold); font-size:13px; font-weight:500; }
+.comp-wrapper { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:16px; overflow:hidden; backdrop-filter:blur(12px); overflow-x:auto; }
+
+/* HOW IT WORKS */
+.howitworks { padding:100px 0; }
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; position:relative; }
+.steps::before { content:''; position:absolute; top:28px; left:16%; right:16%; height:1px; background:linear-gradient(90deg,transparent,rgba(79,163,255,0.3) 20%,rgba(167,139,250,0.3) 80%,transparent); }
+.step { text-align:center; padding:32px 24px; background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:16px; backdrop-filter:blur(10px); transition:border-color 0.3s,transform 0.3s; }
+.step:hover { border-color:var(--glass-border-bright); transform:translateY(-4px); }
+.step-num { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple)); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:20px; font-weight:700; color:white; margin:0 auto 20px; box-shadow:0 0 24px rgba(79,163,255,0.3); }
+.step h3 { font-family:var(--font-display); font-size:17px; font-weight:700; color:var(--text-primary); margin-bottom:10px; }
+.step p { font-size:14px; color:var(--text-secondary); line-height:1.6; }
+
+/* AI MENTOR DEMO */
+.demo-section { padding:100px 0; }
+.demo-wrapper { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:20px; backdrop-filter:blur(14px); overflow:hidden; max-width:760px; margin:0 auto; }
+.demo-header { background:rgba(10,22,40,0.7); padding:16px 24px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--glass-border); }
+.demo-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple)); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:white; flex-shrink:0; }
+.demo-title { font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--text-primary); }
+.demo-subtitle { font-size:12px; color:var(--glow-teal); }
+.demo-online { width:8px; height:8px; border-radius:50%; background:var(--glow-teal); margin-left:auto; flex-shrink:0; box-shadow:0 0 6px var(--glow-teal); animation:pulse-dot 2s infinite; }
+.demo-messages { padding:24px; min-height:220px; max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+.demo-messages::-webkit-scrollbar { width:4px; }
+.demo-messages::-webkit-scrollbar-track { background:transparent; }
+.demo-messages::-webkit-scrollbar-thumb { background:var(--glass-border); border-radius:2px; }
+.msg { max-width:80%; }
+.msg-ai { align-self:flex-start; }
+.msg-user { align-self:flex-end; }
+.msg-bubble { padding:12px 16px; border-radius:12px; font-size:14px; line-height:1.6; }
+.msg-ai .msg-bubble { background:rgba(79,163,255,0.1); border:1px solid rgba(79,163,255,0.2); color:var(--text-primary); border-radius:4px 12px 12px 12px; }
+.msg-user .msg-bubble { background:linear-gradient(135deg,rgba(79,163,255,0.2),rgba(167,139,250,0.2)); border:1px solid rgba(167,139,250,0.25); color:var(--text-primary); border-radius:12px 4px 12px 12px; }
+.msg-label { font-size:11px; color:var(--text-muted); margin-bottom:5px; letter-spacing:0.5px; }
+.typing-indicator { display:none; align-items:center; gap:5px; padding:10px 14px; background:rgba(79,163,255,0.08); border:1px solid rgba(79,163,255,0.15); border-radius:4px 12px 12px 12px; width:fit-content; }
+.typing-indicator.active { display:flex; }
+.typing-dot { width:7px; height:7px; border-radius:50%; background:var(--glow-blue); animation:typing-bounce 1.2s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay:0.2s; }
+.typing-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes typing-bounce { 0%,60%,100%{transform:translateY(0);opacity:0.5} 30%{transform:translateY(-6px);opacity:1} }
+.demo-input-row { padding:16px 24px; border-top:1px solid var(--glass-border); display:flex; gap:10px; }
+.demo-input { flex:1; background:rgba(10,22,40,0.6); border:1px solid var(--glass-border); border-radius:10px; padding:11px 16px; color:var(--text-primary); font-family:var(--font-body); font-size:14px; outline:none; transition:border-color 0.2s; }
+.demo-input:focus { border-color:var(--glass-border-bright); }
+.demo-input::placeholder { color:var(--text-muted); }
+.demo-send { background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple)); color:white; border:none; border-radius:10px; padding:11px 20px; font-family:var(--font-body); font-size:14px; font-weight:600; cursor:pointer; transition:opacity 0.2s,transform 0.2s; white-space:nowrap; }
+.demo-send:hover { opacity:0.88; transform:translateY(-1px); }
+.demo-send:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+.demo-suggestions { padding:0 24px 16px; display:flex; gap:8px; flex-wrap:wrap; }
+.demo-suggestion { background:rgba(79,163,255,0.07); border:1px solid rgba(79,163,255,0.18); border-radius:20px; padding:5px 13px; font-size:12px; color:var(--text-secondary); cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+.demo-suggestion:hover { background:rgba(79,163,255,0.14); border-color:rgba(79,163,255,0.35); color:var(--text-primary); }
+
+/* TESTIMONIALS */
+.testimonials { padding:100px 0; }
+.testimonials-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
+.tcard { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:16px; padding:28px; backdrop-filter:blur(10px); transition:border-color 0.3s,transform 0.3s; }
+.tcard:hover { border-color:var(--glass-border-bright); transform:translateY(-4px); }
+.tcard-quote { font-size:15px; color:var(--text-secondary); line-height:1.7; margin-bottom:24px; font-style:italic; }
+.tcard-quote::before { content:'\201C'; color:var(--glow-blue); font-size:24px; font-style:normal; display:block; margin-bottom:4px; }
+.tcard-person { display:flex; align-items:center; gap:12px; }
+.tcard-avatar { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:15px; font-weight:700; color:white; flex-shrink:0; }
+.av-1 { background:linear-gradient(135deg,#4fa3ff,#a78bfa); }
+.av-2 { background:linear-gradient(135deg,#2dd4bf,#4fa3ff); }
+.av-3 { background:linear-gradient(135deg,#a78bfa,#f472b6); }
+.tcard-name { font-size:15px; font-weight:600; color:var(--text-primary); }
+.tcard-role { font-size:12px; color:var(--text-muted); }
+.stars { color:var(--glow-gold); font-size:13px; margin-bottom:14px; letter-spacing:2px; }
+
+/* PRICING */
+.pricing { padding:100px 0; }
+.pricing-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; align-items:start; }
+.price-card { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:18px; padding:36px 28px; backdrop-filter:blur(12px); transition:transform 0.3s; }
+.price-card:hover { transform:translateY(-5px); }
+.price-card.featured { border:2px solid rgba(79,163,255,0.5); background:rgba(10,28,60,0.75); position:relative; }
+.price-badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple)); color:white; font-size:12px; font-weight:600; padding:5px 18px; border-radius:100px; white-space:nowrap; letter-spacing:0.5px; }
+.price-tier { font-size:13px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px; }
+.price-amount { display:flex; align-items:baseline; gap:4px; margin-bottom:4px; }
+.price-currency { font-size:20px; font-weight:600; color:var(--text-secondary); padding-top:4px; }
+.price-num { font-family:var(--font-display); font-size:48px; font-weight:800; color:var(--text-primary); line-height:1; }
+.price-period { font-size:14px; color:var(--text-muted); margin-bottom:20px; }
+.price-desc { font-size:14px; color:var(--text-secondary); margin-bottom:24px; line-height:1.55; }
+.price-divider { height:1px; background:var(--glass-border); margin:20px 0; }
+.price-features { list-style:none; margin-bottom:28px; }
+.price-features li { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--text-secondary); padding:7px 0; }
+.check-icon { color:var(--glow-teal); font-size:16px; flex-shrink:0; }
+.price-cta { display:block; text-align:center; padding:13px; border-radius:10px; font-family:var(--font-body); font-size:15px; font-weight:600; cursor:pointer; text-decoration:none; transition:all 0.2s; }
+.price-cta-primary { background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple)); color:white; border:none; box-shadow:0 0 24px rgba(79,163,255,0.25); }
+.price-cta-primary:hover { box-shadow:0 6px 36px rgba(79,163,255,0.45); transform:translateY(-1px); }
+.price-cta-ghost { background:transparent; color:var(--text-secondary); border:1px solid var(--glass-border); }
+.price-cta-ghost:hover { border-color:var(--glass-border-bright); color:var(--text-primary); }
+
+/* FAQ */
+.faq { padding:100px 0; }
+.faq-list { max-width:740px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+.faq-item { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:14px; backdrop-filter:blur(10px); overflow:hidden; transition:border-color 0.3s; }
+.faq-item.open { border-color:var(--glass-border-bright); }
+.faq-q { display:flex; justify-content:space-between; align-items:center; padding:20px 24px; cursor:pointer; gap:16px; }
+.faq-q span { font-size:16px; font-weight:600; color:var(--text-primary); line-height:1.4; }
+.faq-icon { width:28px; height:28px; border-radius:50%; border:1px solid var(--glass-border); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:18px; flex-shrink:0; transition:transform 0.3s,border-color 0.3s,color 0.3s; }
+.faq-item.open .faq-icon { transform:rotate(45deg); border-color:var(--glow-blue); color:var(--glow-blue); }
+.faq-a { max-height:0; overflow:hidden; transition:max-height 0.4s ease,padding 0.3s; }
+.faq-a-inner { padding:0 24px 20px; font-size:15px; color:var(--text-secondary); line-height:1.7; }
+.faq-item.open .faq-a { max-height:300px; }
+
+/* WAITLIST */
+.waitlist-section { padding:80px 0; }
+.waitlist-box { background:linear-gradient(135deg,rgba(79,163,255,0.07),rgba(167,139,250,0.07)); border:1px solid rgba(79,163,255,0.2); border-radius:24px; padding:60px 48px; text-align:center; }
+.waitlist-box h2 { font-family:var(--font-display); font-size:clamp(24px,4vw,40px); font-weight:800; letter-spacing:-0.8px; margin-bottom:14px; }
+.waitlist-box p { font-size:17px; color:var(--text-secondary); max-width:460px; margin:0 auto 36px; line-height:1.6; }
+.waitlist-form { display:flex; gap:12px; max-width:480px; margin:0 auto; flex-wrap:wrap; justify-content:center; }
+.waitlist-input { flex:1; min-width:220px; background:rgba(10,22,40,0.7); border:1px solid var(--glass-border); border-radius:10px; padding:13px 18px; color:var(--text-primary); font-family:var(--font-body); font-size:15px; outline:none; transition:border-color 0.2s; }
+.waitlist-input:focus { border-color:var(--glass-border-bright); }
+.waitlist-input::placeholder { color:var(--text-muted); }
+.waitlist-success { display:none; flex-direction:column; align-items:center; gap:12px; }
+.waitlist-success.show { display:flex; }
+.waitlist-form.hidden { display:none; }
+.success-icon { width:56px; height:56px; border-radius:50%; background:rgba(45,212,191,0.15); border:2px solid var(--glow-teal); display:flex; align-items:center; justify-content:center; font-size:24px; animation:pop-in 0.4s cubic-bezier(.22,1,.36,1); }
+@keyframes pop-in { 0%{transform:scale(0);opacity:0} 100%{transform:scale(1);opacity:1} }
+.success-text { font-size:18px; font-weight:700; color:var(--text-primary); }
+.success-sub { font-size:14px; color:var(--text-secondary); }
+
+/* CTA BAND */
+.cta-band { padding:80px 0; }
+.cta-band-inner { background:linear-gradient(135deg,rgba(79,163,255,0.08),rgba(167,139,250,0.08)); border:1px solid rgba(79,163,255,0.2); border-radius:24px; padding:64px 48px; text-align:center; }
+.cta-band h2 { font-family:var(--font-display); font-size:clamp(26px,4vw,42px); font-weight:800; letter-spacing:-0.8px; margin-bottom:16px; }
+.cta-band p { font-size:17px; color:var(--text-secondary); max-width:480px; margin:0 auto 36px; line-height:1.6; }
+
+/* FOOTER */
+footer { position:relative; z-index:1; padding:64px 0 32px; border-top:1px solid var(--glass-border); }
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:48px; }
+.footer-brand p { font-size:14px; color:var(--text-muted); line-height:1.65; margin-top:14px; max-width:260px; }
+.footer-col h4 { font-size:13px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:16px; }
+.footer-col ul { list-style:none; }
+.footer-col li { margin-bottom:10px; }
+.footer-col a { font-size:14px; color:var(--text-secondary); text-decoration:none; transition:color 0.2s; }
+.footer-col a:hover { color:var(--text-primary); }
+.footer-social { display:flex; gap:12px; margin-top:20px; }
+.social-icon { width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid var(--glass-border); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:16px; text-decoration:none; transition:border-color 0.2s,color 0.2s; }
+.social-icon:hover { border-color:var(--glass-border-bright); color:var(--glow-blue); }
+.footer-bottom { padding-top:24px; border-top:1px solid rgba(255,255,255,0.04); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.footer-bottom p { font-size:13px; color:var(--text-muted); }
+.footer-bottom-links { display:flex; gap:20px; }
+.footer-bottom-links a { font-size:13px; color:var(--text-muted); text-decoration:none; }
+.footer-bottom-links a:hover { color:var(--text-secondary); }
+.footer-final-cta { text-align:center; padding:40px 0 16px; }
+.footer-final-cta p { font-size:15px; color:var(--text-secondary); margin-bottom:16px; }
+
+/* REVEAL ANIMATIONS */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity 0.6s ease,transform 0.6s ease; }
+.reveal.revealed { opacity:1; transform:translateY(0); }
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links { display:none; }
+  .hamburger { display:flex; }
+  .mobile-menu { display:none; flex-direction:column; background:rgba(5,13,26,0.97); position:fixed; top:65px; left:0; right:0; padding:16px 24px; border-bottom:1px solid var(--glass-border); z-index:99; }
+  .mobile-menu.open { display:flex; }
+  .mobile-menu a { color:var(--text-secondary); text-decoration:none; font-size:16px; font-weight:500; padding:14px 0; border-bottom:1px solid var(--glass-border); display:block; }
+  .mobile-menu a:last-child { border-bottom:none; }
+  .hero { padding:100px 0 60px; }
+  .steps { grid-template-columns:1fr; }
+  .steps::before { display:none; }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+  .hero-stats { gap:24px; }
+  .cta-band-inner,.waitlist-box { padding:40px 24px; }
+  #sticky-bar { flex-direction:column; align-items:stretch; text-align:center; }
+  .sticky-actions { justify-content:center; }
+}
+@media(max-width:480px){
+  .footer-grid { grid-template-columns:1fr; }
+  .hero h1 { letter-spacing:-1px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="star-canvas"></canvas>
+
+<!-- STICKY BAR -->
+<div id="sticky-bar">
+  <p><strong>🎓 AgentX</strong> — Your AI mentor is ready. First 14 days free.</p>
+  <div class="sticky-actions">
+    <a href="#waitlist" class="btn-primary" style="padding:10px 24px;font-size:14px;">Claim free trial →</a>
+    <button class="sticky-close" id="sticky-close" aria-label="Close">×</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">A</div>AgentX
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#demo">Try it</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#waitlist" class="nav-cta">Start free →</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#features">Features</a>
+    <a href="#demo">Try the AI mentor</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="#waitlist" style="color:var(--glow-blue);">Start free →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-layout">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot"></span>
+          Powered by ToMatrix AI
+        </div>
+        <h1>Learn anything.<br/><em class="typewriter" id="typewriter">Master everything.</em></h1>
+        <p class="hero-sub">AgentX maps your unique mind, builds a personal constellation of knowledge, and guides you through the most efficient path to expertise — with an AI mentor that never sleeps.</p>
+        <div class="hero-actions">
+          <a href="#waitlist" class="btn-primary">Begin your journey →</a>
+          <a href="#demo" class="btn-ghost">▶ Try the AI mentor</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-num"><span class="count-up" data-target="240" data-suffix="K+">0</span></div>
+            <div class="hero-stat-label">Active learners</div>
+          </div>
+          <div>
+            <div class="hero-stat-num"><span class="count-up" data-target="94" data-suffix="%">0</span></div>
+            <div class="hero-stat-label">Goal completion rate</div>
+          </div>
+          <div>
+            <div class="hero-stat-num"><span class="count-up" data-target="3" data-suffix="×">0</span></div>
+            <div class="hero-stat-label">Faster than traditional study</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <canvas id="constellation-canvas" width="460" height="460"></canvas>
+        <p class="constellation-hint">✦ hover to explore your knowledge universe</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRESS BAR -->
+<section class="press-bar">
+  <div class="container">
+    <p class="press-label">As seen in</p>
+    <div class="press-logos">
+      <span class="press-logo">TechCrunch</span>
+      <span class="press-logo">Product Hunt</span>
+      <span class="press-logo">Forbes</span>
+      <span class="press-logo">The Verge</span>
+      <span class="press-logo">Wired</span>
+      <span class="press-logo">MIT Review</span>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">What AgentX does</div>
+      <h2 class="section-title">Your AI doesn't just teach.<br/>It understands you.</h2>
+      <p class="section-sub">AgentX builds a living model of your knowledge — what you know, what you've forgotten, and exactly where the gaps are — then fills them with precision.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal"><div class="feature-icon icon-blue">🧠</div><h3>Adaptive knowledge mapping</h3><p>AgentX builds a real-time constellation of your understanding across every subject, identifying connections you never knew existed.</p></div>
+      <div class="feature-card reveal"><div class="feature-icon icon-purple">✦</div><h3>AI mentor, always on</h3><p>Ask anything. Your personal AI mentor explains, debates, quizzes, and motivates — calibrated to your style, pace, and goals.</p></div>
+      <div class="feature-card reveal"><div class="feature-icon icon-teal">◈</div><h3>Spaced constellation review</h3><p>Forget forgetting. AgentX surfaces the right concepts at exactly the right moment using neuroscience-backed spaced repetition.</p></div>
+      <div class="feature-card reveal"><div class="feature-icon icon-gold">⬡</div><h3>Progress as pathways</h3><p>Watch your knowledge constellation grow in real time. Every session lights up new nodes and deepens connections between ideas.</p></div>
+      <div class="feature-card reveal"><div class="feature-icon icon-blue">⊕</div><h3>Goal-oriented curriculum</h3><p>Tell AgentX what you want to achieve — a certification, a career shift, a dream — and it reverse-engineers your optimal learning path.</p></div>
+      <div class="feature-card reveal"><div class="feature-icon icon-purple">⟁</div><h3>Multi-modal learning</h3><p>From deep reads and interactive quizzes to Socratic debate and voice-based review, AgentX meets you wherever your focus is sharpest.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MID CTA -->
+<section class="cta-band">
+  <div class="container">
+    <div class="cta-band-inner reveal">
+      <h2>Your knowledge constellation awaits.</h2>
+      <p>Join 240,000 learners who have already mapped their minds with AgentX. First 14 days free — no card required.</p>
+      <a href="#waitlist" class="btn-primary" style="display:inline-flex;">Start mapping for free →</a>
+    </div>
+  </div>
+</section>
+
+<!-- AI MENTOR DEMO -->
+<section class="demo-section" id="demo">
+  <div class="container">
+    <div class="section-header reveal" style="text-align:center;">
+      <div class="section-eyebrow">Live demo</div>
+      <h2 class="section-title">Ask the AgentX mentor anything</h2>
+      <p class="section-sub" style="margin:0 auto;">This is a real AI — powered by the same intelligence behind AgentX. Ask a learning question and see what your mentor feels like.</p>
+    </div>
+    <div class="demo-wrapper reveal">
+      <div class="demo-header">
+        <div class="demo-avatar">A</div>
+        <div>
+          <div class="demo-title">AgentX Mentor</div>
+          <div class="demo-subtitle">Your personal AI guide</div>
+        </div>
+        <div class="demo-online"></div>
+      </div>
+      <div class="demo-messages" id="demo-messages">
+        <div class="msg msg-ai">
+          <div class="msg-label">AgentX Mentor</div>
+          <div class="msg-bubble">Hi! I'm your AgentX AI mentor. Ask me anything you're curious about — a concept you're stuck on, a topic you want to explore, or how AgentX can help you reach your learning goals. 🌟</div>
+        </div>
+      </div>
+      <div class="msg msg-ai" id="typing-indicator" style="padding:0 24px 12px;">
+        <div class="typing-indicator" id="typing-dots">
+          <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+        </div>
+      </div>
+      <div class="demo-suggestions">
+        <button class="demo-suggestion" onclick="sendSuggestion(this)">How does spaced repetition work?</button>
+        <button class="demo-suggestion" onclick="sendSuggestion(this)">Explain photosynthesis simply</button>
+        <button class="demo-suggestion" onclick="sendSuggestion(this)">Help me learn Python faster</button>
+        <button class="demo-suggestion" onclick="sendSuggestion(this)">What's the Feynman technique?</button>
+      </div>
+      <div class="demo-input-row">
+        <input class="demo-input" id="demo-input" placeholder="Ask your mentor anything…" />
+        <button class="demo-send" id="demo-send" onclick="sendMessage()">Send →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="howitworks" id="how">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">How it works</div>
+      <h2 class="section-title">From zero to mastery in three steps</h2>
+      <p class="section-sub">AgentX works in the background so you can focus on what matters — actually learning.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="step-num">1</div><h3>Map your starting point</h3><p>A short diagnostic session reveals exactly what you know and what you don't, building your first constellation in minutes.</p></div>
+      <div class="step reveal"><div class="step-num">2</div><h3>Follow your personal path</h3><p>AgentX charts the most efficient route to your goal and serves the right content, in the right format, at the right time.</p></div>
+      <div class="step reveal"><div class="step-num">3</div><h3>Watch your constellation grow</h3><p>Every session adds new nodes and illuminates connections. Your living knowledge map evolves with you — session by session.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section class="comparison" id="compare">
+  <div class="container">
+    <div class="section-header reveal" style="text-align:center;">
+      <div class="section-eyebrow">Why AgentX</div>
+      <h2 class="section-title">Not all learning tools are equal</h2>
+      <p class="section-sub" style="margin:0 auto;">See how AgentX stacks up against traditional methods and generic AI tools.</p>
+    </div>
+    <div class="comp-wrapper reveal">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th class="highlight">AgentX</th>
+            <th>Generic AI (ChatGPT etc.)</th>
+            <th>Traditional Courses</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Personalised to your knowledge gaps</td><td class="highlight"><span class="yes">✓</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td></tr>
+          <tr><td>Adaptive learning path</td><td class="highlight"><span class="yes">✓</span></td><td><span class="no">✗</span></td><td><span class="partial">Limited</span></td></tr>
+          <tr><td>Spaced repetition engine</td><td class="highlight"><span class="yes">✓</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td></tr>
+          <tr><td>Visual knowledge constellation</td><td class="highlight"><span class="yes">✓</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td></tr>
+          <tr><td>Always-on AI mentor</td><td class="highlight"><span class="yes">✓</span></td><td><span class="partial">Partial</span></td><td><span class="no">✗</span></td></tr>
+          <tr><td>Goal-to-curriculum builder</td><td class="highlight"><span class="yes">✓</span></td><td><span class="no">✗</span></td><td><span class="partial">Limited</span></td></tr>
+          <tr><td>Remembers your progress</td><td class="highlight"><span class="yes">✓</span></td><td><span class="no">✗</span></td><td><span class="partial">Per course</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">Student stories</div>
+      <h2 class="section-title">Minds transformed,<br/>goals reached</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="tcard reveal"><div class="stars">★★★★★</div><p class="tcard-quote">I failed my data science entrance exam twice. Six weeks with AgentX and I aced it. The constellation view showed me exactly where my thinking had gaps — like X-ray vision for my own brain.</p><div class="tcard-person"><div class="tcard-avatar av-1">PR</div><div><div class="tcard-name">Priya Rajan</div><div class="tcard-role">Data Analyst, Bangalore</div></div></div></div>
+      <div class="tcard reveal"><div class="stars">★★★★★</div><p class="tcard-quote">The AI mentor is uncanny. It knows when I'm coasting and when I'm genuinely stuck. I went from B2 to C1 German in three months — my teacher asked what I'd been doing differently.</p><div class="tcard-person"><div class="tcard-avatar av-2">MO</div><div><div class="tcard-name">Marcus Olsen</div><div class="tcard-role">Software Engineer, Stockholm</div></div></div></div>
+      <div class="tcard reveal"><div class="stars">★★★★★</div><p class="tcard-quote">I have ADHD and traditional study never worked for me. AgentX sessions are short, varied, and just hard enough. Watching my constellation light up after every session is genuinely motivating.</p><div class="tcard-person"><div class="tcard-avatar av-3">AT</div><div><div class="tcard-name">Asel Tursynbekova</div><div class="tcard-role">Medical student, Almaty</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-header reveal" style="text-align:center;">
+      <div class="section-eyebrow">Simple pricing</div>
+      <h2 class="section-title">Invest in your mind</h2>
+      <p class="section-sub" style="margin:0 auto;">Every plan includes a 14-day free trial. No credit card needed to start.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal"><div class="price-tier">Explorer</div><div class="price-amount"><span class="price-currency">$</span><span class="price-num">0</span></div><div class="price-period">Free forever</div><div class="price-desc">Build your first constellation and experience the AgentX AI mentor with no commitment.</div><div class="price-divider"></div><ul class="price-features"><li><span class="check-icon">✓</span>1 active subject track</li><li><span class="check-icon">✓</span>Basic constellation map</li><li><span class="check-icon">✓</span>30 AI mentor messages/month</li><li><span class="check-icon">✓</span>Weekly progress report</li></ul><a href="#waitlist" class="price-cta price-cta-ghost">Get started free</a></div>
+      <div class="price-card featured reveal"><div class="price-badge">Most popular</div><div class="price-tier">Navigator</div><div class="price-amount"><span class="price-currency">$</span><span class="price-num">19</span></div><div class="price-period">per month, billed monthly</div><div class="price-desc">Unlimited learning with the full power of the AgentX constellation engine — for serious learners.</div><div class="price-divider"></div><ul class="price-features"><li><span class="check-icon">✓</span>Unlimited subject tracks</li><li><span class="check-icon">✓</span>Full live constellation map</li><li><span class="check-icon">✓</span>Unlimited AI mentor sessions</li><li><span class="check-icon">✓</span>Spaced repetition scheduler</li><li><span class="check-icon">✓</span>Goal-based curriculum builder</li><li><span class="check-icon">✓</span>Multi-modal learning formats</li></ul><a href="#waitlist" class="price-cta price-cta-primary">Start 14-day free trial →</a></div>
+      <div class="price-card reveal"><div class="price-tier">Scholar</div><div class="price-amount"><span class="price-currency">$</span><span class="price-num">49</span></div><div class="price-period">per month, billed monthly</div><div class="price-desc">For professional learners and teams pursuing certification, career change, or advanced mastery.</div><div class="price-divider"></div><ul class="price-features"><li><span class="check-icon">✓</span>Everything in Navigator</li><li><span class="check-icon">✓</span>Live 1-on-1 AI coaching sessions</li><li><span class="check-icon">✓</span>Certification prep paths</li><li><span class="check-icon">✓</span>Team constellation view</li><li><span class="check-icon">✓</span>Priority support</li><li><span class="check-icon">✓</span>API access for integrations</li></ul><a href="#waitlist" class="price-cta price-cta-ghost">Start 14-day free trial</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="section-header reveal" style="text-align:center;">
+      <div class="section-eyebrow">Questions</div>
+      <h2 class="section-title">Everything you need to know</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item reveal"><div class="faq-q" onclick="toggleFaq(this)"><span>How is AgentX different from just using ChatGPT to study?</span><span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">ChatGPT answers questions — AgentX builds a persistent model of your knowledge. It remembers what you've learned, tracks where your understanding breaks down, schedules reviews at the optimal moment, and builds a personalised curriculum toward your specific goals. It's the difference between a search engine and a dedicated tutor who has known you for months.</div></div></div>
+      <div class="faq-item reveal"><div class="faq-q" onclick="toggleFaq(this)"><span>Do I need to be online to use AgentX?</span><span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">An internet connection is required for AI mentor sessions and constellation sync. However, downloaded content, flashcard decks, and offline review modes work fully without a connection — perfect for commutes and travel.</div></div></div>
+      <div class="faq-item reveal"><div class="faq-q" onclick="toggleFaq(this)"><span>What subjects does AgentX cover?</span><span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">AgentX covers virtually any subject — STEM, languages, humanities, professional certifications, coding, medicine, law, and more. The AI mentor is general-purpose, and the constellation system adapts to any domain. If you can describe a learning goal, AgentX can build a path toward it.</div></div></div>
+      <div class="faq-item reveal"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I cancel my subscription at any time?</span><span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes — cancel anytime from your account settings with no fees or penalties. Your constellation data is yours to export, and you'll retain access until the end of your billing period. We don't do dark patterns.</div></div></div>
+      <div class="faq-item reveal"><div class="faq-q" onclick="toggleFaq(this)"><span>Is AgentX suitable for children or students under 18?</span><span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">AgentX is designed for learners aged 13 and up. For users under 18, parental consent is required during sign-up. The platform is safe, ad-free, and designed to foster deep learning rather than passive consumption. Many parents use it alongside their children.</div></div></div>
+      <div class="faq-item reveal"><div class="faq-q" onclick="toggleFaq(this)"><span>How does the 14-day free trial work?</span><span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">Sign up with just your email — no credit card required. You get full access to the Navigator plan for 14 days. After your trial, you choose a plan or drop to the free Explorer tier. No surprise charges, ever.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST / SIGNUP -->
+<section class="waitlist-section" id="waitlist">
+  <div class="container">
+    <div class="waitlist-box reveal">
+      <h2>The brightest minds never stop mapping.</h2>
+      <p>Start your AgentX journey today. Your knowledge constellation is waiting to be born.</p>
+      <div class="waitlist-form" id="waitlist-form">
+        <input class="waitlist-input" id="waitlist-email" type="email" placeholder="Enter your email address" />
+        <button class="btn-primary" style="padding:13px 28px;font-size:15px;" onclick="joinWaitlist()">Start free →</button>
+      </div>
+      <div class="waitlist-success" id="waitlist-success">
+        <div class="success-icon">🌟</div>
+        <div class="success-text">You're in the constellation!</div>
+        <div class="success-sub">Check your inbox — your 14-day free trial is on its way.</div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:16px;">No credit card required · Cancel anytime · 14 days free</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo" style="font-size:18px;text-decoration:none;">
+          <div class="logo-mark" style="width:28px;height:28px;font-size:14px;">A</div>AgentX
+        </a>
+        <p>Intelligent, adaptive AI education by ToMatrix. Map your mind. Master your world.</p>
+        <div class="footer-social">
+          <a href="#" class="social-icon" aria-label="Twitter">𝕏</a>
+          <a href="#" class="social-icon" aria-label="LinkedIn">in</a>
+          <a href="#" class="social-icon" aria-label="YouTube">▶</a>
+          <a href="#" class="social-icon" aria-label="Discord">⬡</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Roadmap</a></li><li><a href="#">Changelog</a></li></ul></div>
+      <div class="footer-col"><h4>Learn</h4><ul><li><a href="#">Science & Math</a></li><li><a href="#">Languages</a></li><li><a href="#">Coding</a></li><li><a href="#">Certifications</a></li><li><a href="#">For Teams</a></li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li><a href="#">About ToMatrix</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Press kit</a></li><li><a href="#">Contact</a></li></ul></div>
+    </div>
+    <div class="footer-final-cta">
+      <p>Ready to illuminate your knowledge?</p>
+      <a href="#waitlist" class="btn-primary" style="display:inline-flex;">Begin your constellation →</a>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 ToMatrix Technologies. All rights reserved.</p>
+      <div class="footer-bottom-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a><a href="#">Accessibility</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ─── STAR FIELD ─── */
+const canvas = document.getElementById('star-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [];
+function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+function mkStars(){
+  stars = [];
+  const n = Math.floor((W*H)/5000);
+  for(let i=0;i<n;i++) stars.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.1+0.2, a:Math.random(), da:(Math.random()-0.5)*0.004, spd:Math.random()*0.012+0.004});
+}
+function drawStars(){
+  ctx.clearRect(0,0,W,H);
+  for(const s of stars){
+    s.a+=s.da; if(s.a>1)s.da=-Math.abs(s.da); if(s.a<0.08)s.da=Math.abs(s.da);
+    s.y-=s.spd; if(s.y<0){s.y=H; s.x=Math.random()*W;}
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(226,238,255,${s.a*0.65})`; ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+resize(); mkStars(); drawStars();
+window.addEventListener('resize',()=>{resize();mkStars();});
+
+/* ─── TYPEWRITER HERO ─── */
+const phrases = ['Master everything.','Achieve your goals.','Grow your mind.','Unlock your potential.'];
+let pi=0, ci=0, deleting=false;
+const tw = document.getElementById('typewriter');
+function typeLoop(){
+  const full = phrases[pi];
+  if(!deleting){ tw.textContent = full.slice(0,ci+1); ci++; if(ci===full.length){ deleting=true; setTimeout(typeLoop,2200); return; } }
+  else { tw.textContent = full.slice(0,ci-1); ci--; if(ci===0){ deleting=false; pi=(pi+1)%phrases.length; setTimeout(typeLoop,300); return; } }
+  setTimeout(typeLoop, deleting?55:90);
+}
+setTimeout(typeLoop, 1200);
+
+/* ─── INTERACTIVE CONSTELLATION ─── */
+(function(){
+  const cc = document.getElementById('constellation-canvas');
+  if(!cc) return;
+  const cx = cc.getContext('2d');
+  const W2=460, H2=460;
+  let mx=W2/2, my=H2/2;
+  const nodes = [
+    {x:230,y:230,r:18,label:'YOU',color:'#4fa3ff',sub:null,pulse:0},
+    {x:120,y:110,r:12,label:'Math',color:'#a78bfa',sub:'Algebra, Calculus'},
+    {x:340,y:110,r:12,label:'Science',color:'#2dd4bf',sub:'Physics, Chemistry'},
+    {x:390,y:270,r:11,label:'Code',color:'#4fa3ff',sub:'Python, JS, SQL'},
+    {x:290,y:390,r:11,label:'History',color:'#fbbf24',sub:'World & Local'},
+    {x:100,y:320,r:11,label:'Language',color:'#f472b6',sub:'English, Spanish'},
+    {x:180,y:60,r:7,label:'Calculus',color:'#a78bfa',sub:null},
+    {x:60,y:150,r:6,label:'Algebra',color:'#a78bfa',sub:null},
+    {x:400,y:160,r:6,label:'Physics',color:'#2dd4bf',sub:null},
+    {x:390,y:70,r:6,label:'Chemistry',color:'#2dd4bf',sub:null},
+    {x:430,y:360,r:6,label:'Python',color:'#4fa3ff',sub:null},
+    {x:160,y:420,r:6,label:'Spanish',color:'#f472b6',sub:null},
+    {x:60,y:400,r:6,label:'French',color:'#f472b6',sub:null},
+  ];
+  const edges=[[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[1,7],[2,8],[2,9],[3,10],[5,11],[5,12],[6,7],[8,9]];
+  let hoveredNode=null, t=0;
+
+  cc.addEventListener('mousemove',e=>{
+    const rect=cc.getBoundingClientRect();
+    const scaleX=W2/rect.width, scaleY=H2/rect.height;
+    mx=(e.clientX-rect.left)*scaleX; my=(e.clientY-rect.top)*scaleY;
+    hoveredNode=null;
+    for(const n of nodes){ const dx=n.x-mx,dy=n.y-my; if(Math.sqrt(dx*dx+dy*dy)<n.r+12){ hoveredNode=n; break; } }
+    cc.style.cursor=hoveredNode?'pointer':'crosshair';
+  });
+  cc.addEventListener('mouseleave',()=>{ hoveredNode=null; mx=W2/2; my=H2/2; });
+
+  function drawConst(){
+    cx.clearRect(0,0,W2,H2); t+=0.015;
+    // ambient glow
+    const grad=cx.createRadialGradient(230,230,0,230,230,200);
+    grad.addColorStop(0,'rgba(79,163,255,0.06)'); grad.addColorStop(1,'rgba(0,0,0,0)');
+    cx.fillStyle=grad; cx.fillRect(0,0,W2,H2);
+    // edges
+    for(const [a,b] of edges){
+      const na=nodes[a],nb=nodes[b];
+      const dist=Math.hypot(mx-na.x,my-na.y)+Math.hypot(mx-nb.x,my-nb.y);
+      const bright=Math.max(0,1-dist/300)*0.6+0.1;
+      cx.beginPath(); cx.moveTo(na.x,na.y); cx.lineTo(nb.x,nb.y);
+      cx.strokeStyle=`rgba(79,163,255,${bright})`; cx.lineWidth=bright>0.3?1.5:0.7; cx.stroke();
+    }
+    // nodes
+    for(const n of nodes){
+      const isHov=hoveredNode===n;
+      const dist=Math.hypot(mx-n.x,my-n.y);
+      const glow=Math.max(0,1-dist/180);
+      n.pulse=(n.pulse||0)+(isHov?0.15:0.03);
+      const pulse=Math.sin(n.pulse)*0.25+0.75;
+      const r=isHov?n.r*1.35:n.r*pulse;
+      // glow ring
+      if(glow>0.05||isHov){
+        cx.beginPath(); cx.arc(n.x,n.y,r+6+glow*10,0,Math.PI*2);
+        cx.fillStyle=`rgba(${hexToRgb(n.color)},${(glow*0.3+0.05).toFixed(2)})`; cx.fill();
+      }
+      // node circle
+      cx.beginPath(); cx.arc(n.x,n.y,r,0,Math.PI*2);
+      cx.fillStyle=n===nodes[0]?n.color:`rgba(${hexToRgb(n.color)},0.85)`; cx.fill();
+      cx.strokeStyle=`rgba(${hexToRgb(n.color)},0.6)`; cx.lineWidth=1.5; cx.stroke();
+      // labels
+      cx.fillStyle=isHov?'#fff':'rgba(226,238,255,0.8)';
+      cx.font=`${isHov?'600':'500'} ${n===nodes[0]?11:10}px 'Space Grotesk',sans-serif`;
+      cx.textAlign='center'; cx.fillText(n.label,n.x,n.y+r+13);
+      if(isHov && n.sub){
+        cx.fillStyle='rgba(79,163,255,0.9)'; cx.font='11px Space Grotesk,sans-serif';
+        cx.fillText(n.sub,n.x,n.y+r+26);
+      }
+    }
+    requestAnimationFrame(drawConst);
+  }
+  drawConst();
+
+  function hexToRgb(hex){ const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return `${r},${g},${b}`; }
+})();
+
+/* ─── COUNT-UP STATS ─── */
+function countUp(el){
+  const target=+el.dataset.target, suffix=el.dataset.suffix||'';
+  let current=0; const duration=1600; const step=duration/60;
+  const timer=setInterval(()=>{ current+=target/60; if(current>=target){current=target;clearInterval(timer);} el.textContent=Math.floor(current)+suffix; },step);
+}
+const countObserver=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ countUp(e.target); countObserver.unobserve(e.target); } }); },{threshold:0.5});
+document.querySelectorAll('.count-up').forEach(el=>countObserver.observe(el));
+
+/* ─── SCROLL REVEAL ─── */
+const revealObs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{ if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('revealed'),i*60); } });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+/* ─── STICKY BAR ─── */
+const stickyBar=document.getElementById('sticky-bar');
+let stickyDismissed=false;
+window.addEventListener('scroll',()=>{ if(!stickyDismissed&&window.scrollY>600) stickyBar.classList.add('visible'); else if(window.scrollY<600) stickyBar.classList.remove('visible'); });
+document.getElementById('sticky-close').addEventListener('click',()=>{ stickyDismissed=true; stickyBar.classList.remove('visible'); });
+
+/* ─── HAMBURGER ─── */
+const ham=document.getElementById('hamburger'); const mMenu=document.getElementById('mobile-menu');
+ham.addEventListener('click',()=>mMenu.classList.toggle('open'));
+
+/* ─── FAQ ─── */
+function toggleFaq(el){ el.parentElement.classList.toggle('open'); }
+
+/* ─── WAITLIST ─── */
+function joinWaitlist(){
+  const email=document.getElementById('waitlist-email').value.trim();
+  if(!email||!email.includes('@')){ document.getElementById('waitlist-email').style.borderColor='rgba(251,113,113,0.6)'; return; }
+  document.getElementById('waitlist-form').classList.add('hidden');
+  document.getElementById('waitlist-success').classList.add('show');
+}
+
+/* ─── AI MENTOR DEMO ─── */
+const demoMessages=document.getElementById('demo-messages');
+const demoInput=document.getElementById('demo-input');
+const demoSend=document.getElementById('demo-send');
+const typingDots=document.getElementById('typing-dots');
+
+function sendSuggestion(btn){ demoInput.value=btn.textContent; sendMessage(); }
+
+demoInput.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMessage(); } });
+
+function appendMsg(role,text){
+  const wrap=document.createElement('div'); wrap.className=`msg msg-${role}`;
+  const label=document.createElement('div'); label.className='msg-label'; label.textContent=role==='ai'?'AgentX Mentor':'You';
+  const bubble=document.createElement('div'); bubble.className='msg-bubble'; bubble.textContent=text;
+  wrap.appendChild(label); wrap.appendChild(bubble);
+  demoMessages.appendChild(wrap); demoMessages.scrollTop=demoMessages.scrollHeight;
+}
+
+async function sendMessage(){
+  const q=demoInput.value.trim(); if(!q) return;
+  demoInput.value=''; demoSend.disabled=true;
+  appendMsg('user',q);
+  typingDots.classList.add('active'); demoMessages.scrollTop=demoMessages.scrollHeight;
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:"You are AgentX, a friendly, encouraging AI learning mentor. You help students understand any topic clearly and efficiently. Keep responses concise (3-5 sentences max for demo purposes), insightful, and always end with a question or suggestion to keep the learner curious. Use a warm, intelligent tone — like a brilliant tutor who genuinely cares.",
+        messages:[{role:'user',content:q}]
+      })
+    });
+    const data=await res.json();
+    typingDots.classList.remove('active');
+    const reply=data.content?.[0]?.text||"I'm here to help you learn — try asking me about any concept or subject!";
+    appendMsg('ai',reply);
+  } catch(err){
+    typingDots.classList.remove('active');
+    appendMsg('ai',"Great question! AgentX would dive deep into this with a personalised explanation tailored to your knowledge level. Sign up to experience the full AI mentor.");
+  }
+  demoSend.disabled=false;
+}
+</script>
+</body>
+</html>
